@@ -1,6 +1,16 @@
 # Eco Connect
 
-Eco Connect is a Next.js 15 App Router chat workspace using the free-tier stack from the migration plan: Supabase Auth, Supabase PostgreSQL, Supabase Realtime, Supabase Storage, LiveKit Cloud, TanStack Query v5, Zustand 5, Zod, shadcn/ui, Tailwind CSS, and Vercel.
+A Next.js chat workspace with persistent messages, live typing indicators and voice or video calls.
+
+## How a conversation works
+
+| User action | Implementation | Code |
+| --- | --- | --- |
+| Send a message | The API handles writes. Supabase Postgres changes notify connected clients. | [Messages API](app/api/messages/route.ts) |
+| Start typing | Supabase Presence carries temporary activity separately from chat history. | [Realtime hook](hooks/use-chat-realtime.ts) |
+| Join a call | A server route issues a LiveKit token for the session. | [LiveKit route](app/api/livekit/route.ts) |
+
+The [database schema](supabase/schema.sql) includes row-level security policies. The client uses TypeScript, TanStack Query and Zustand.
 
 ## Setup
 
@@ -12,7 +22,7 @@ npm install --legacy-peer-deps
 
 2. Create a Supabase project and run `supabase/schema.sql` in the Supabase SQL editor.
 
-3. Create public Supabase Storage buckets:
+3. For a demo with non-sensitive files, create these public Supabase Storage buckets:
 
 ```text
 server-images
@@ -28,14 +38,16 @@ avatars
 npm run dev
 ```
 
-6. Generate real Supabase types after setting the project id:
+6. To regenerate database types, replace `YOUR_PROJECT_ID` in the package script with your Supabase project ID first:
 
 ```bash
 npm run db:types
 ```
 
-## Notes
+## Local checks
 
-- Supabase Row Level Security policies live in `supabase/schema.sql`.
-- Socket.io, Clerk, UploadThing, Prisma runtime usage, axios, uuid, and react-dropzone have been removed.
-- Realtime chat uses Supabase Postgres changes, typing indicators use Supabase Presence, and voice/video uses LiveKit tokens from `app/api/livekit/route.ts`.
+```bash
+npm run typecheck
+npm run lint
+npm run build
+```
